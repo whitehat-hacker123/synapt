@@ -1,36 +1,50 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Synapt 웹사이트
 
-## Getting Started
+가상의 AI 업무 자동화 회사 **Synapt(시냅트)** 의 포트폴리오용 웹사이트입니다.
+회사, 고객사, 인물, 수치는 모두 실제가 아닙니다.
 
-First, run the development server:
+## 실행
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+pnpm dev      # http://localhost:3000
+pnpm build && pnpm start
+pnpm lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 구성
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
+- 그래픽: 직접 만든 SVG 컴포넌트, [cobe](https://github.com/shuding/cobe) 지구본, Magic UI(연결선), motion
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 그래픽 | 파일 (`src/components/graphics/`) |
+|---|---|
+| 에이전트 실행 그래프 (승인, 반려) | `run-graph.tsx` |
+| 리전 지구본 (끌어서 회전) | `globe.tsx` |
+| 도구 연결선 | `integration-beams.tsx` |
+| 승인 카드, 재시도 타임라인, 실행 히트맵 | `feature-visuals.tsx` |
+| 절감 시간 계산기와 차트 | `savings-calculator.tsx` |
+| 자동화 단계 보기 | `workflow-stepper.tsx` |
+| 도입 전후 비교, 글 표지, 팀 그림 | `before-after.tsx`, `post-cover.tsx`, `avatar.tsx` |
 
-## Learn More
+## 디자인 기준
 
-To learn more about Next.js, take a look at the following resources:
+중심 아이디어는 "사람이 결정하는 순간"입니다. 실행이 흐르다 승인에서 멈추는 장면이 첫 화면이고, 마지막 문의 영역도 승인 요청 형태입니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- 색은 상태를 뜻합니다: 파랑(실행 중), 초록(완료), 앰버(사람의 결정). 앰버는 장식에 쓰지 않습니다. 오류는 빨강입니다.
+- 서체: 제목 Bricolage Grotesque, 본문 Instrument Sans, 실행 로그와 코드만 Geist Mono.
+- 모서리: 데이터는 직각(2px), 승인 카드만 둥글게.
+- 스크롤 등장 효과는 쓰지 않습니다. 움직임은 첫 화면의 실행 흐름과 사용자의 조작에 반응하는 것 위주입니다(지구본 자동 회전은 예외).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+값은 `src/app/globals.css`에 있습니다.
 
-## Deploy on Vercel
+## 내용 수정
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- 회사명, 메뉴, 사이트 주소: `src/lib/site.ts` (본문 문구에 직접 쓴 회사명은 각 페이지에서 수정)
+- 요금제, 고객 사례, 채용 공고: `src/content/*.ts`
+- 블로그: `src/content/blog/`에 마크다운 파일 추가
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 알아둘 점
+
+- 문의 폼은 입력 검증만 합니다. 전송하거나 저장하지 않습니다.
+- 배포하려면 `src/lib/site.ts`의 `url`을 실제 주소로 바꿔야 sitemap과 robots가 맞습니다.

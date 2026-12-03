@@ -1,26 +1,146 @@
 @import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque/wdth.css";
+@import "@fontsource-variable/instrument-sans";
+@import "@fontsource-variable/geist-mono";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Color means state: run = running, done = finished, hold = a person has to decide.
+ * "hold" is reserved for human decisions. Never use it as decoration; errors use "fail".
+ * Corners carry hierarchy: data is square (2px), only the approval card is round.
+ */
+@theme {
+  --color-bg: #000000;
+  --color-panel: #0f0f10;
+  --color-raised: #222225;
+  --color-line: #2e2e33;
+  --color-fg: #f4f4f5;
+  --color-muted: #a1a1aa;
+  --color-run: #7c8fff;
+  --color-done: #4cc38a;
+  --color-hold: #f5a300;
+  --color-fail: #ff6b57;
+  /* Text that sits on hold (amber), in any theme */
+  --color-ink: #141414;
+
+  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+
+  --radius-sm: 2px;
+  --radius-card: 28px;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color-scheme: dark;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  overflow-wrap: break-word;
+}
+
+::selection {
+  background: var(--color-fg);
+  color: var(--color-panel);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-run);
+  outline-offset: 3px;
+}
+
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+@layer components {
+  .frame {
+    @apply w-full px-[5%];
+  }
+
+  /* Two voices from one family: light and wide for the routine, heavy and narrow for the decision. */
+  .display {
+    @apply font-display text-[clamp(2.75rem,6vw,6.25rem)] leading-[0.98] font-[780] tracking-[-0.025em] text-balance;
+    font-stretch: 80%;
+  }
+  .voice-routine {
+    @apply block font-[260] tracking-[-0.035em];
+    font-stretch: 100%;
+  }
+  .voice-call {
+    @apply block font-[800];
+    font-stretch: 75%;
+  }
+  .heading {
+    @apply font-display text-[2.25rem] leading-[1.02] font-[760] tracking-[-0.02em] text-balance sm:text-5xl;
+    font-stretch: 80%;
+  }
+  .title {
+    @apply font-display text-2xl leading-tight font-[700] tracking-[-0.01em];
+    font-stretch: 85%;
+  }
+  .lead {
+    @apply text-base leading-relaxed text-muted sm:text-lg;
+  }
+
+  .btn {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-sm px-5 text-sm font-semibold transition-colors disabled:cursor-default disabled:opacity-50;
+  }
+  .btn-solid {
+    @apply bg-fg text-panel hover:bg-white;
+  }
+  .btn-ghost {
+    @apply border border-fg/40 text-fg hover:border-fg hover:bg-panel;
+  }
+  /* Only for the button that records a person's decision. */
+  .btn-approve {
+    @apply rounded-full bg-fg px-6 text-panel hover:bg-black;
+  }
+  .btn-reject {
+    @apply rounded-full border border-fg/50 px-6 text-fg hover:border-fg;
+  }
+  .approval {
+    @apply rounded-card p-6 sm:p-8;
+  }
+
+  .field {
+    @apply mt-2 block w-full rounded-sm border border-muted/70 bg-panel px-3.5 py-3 text-base text-fg aria-invalid:border-fail;
+  }
+
+  .prose-post { @apply max-w-[68ch] text-[1.1rem] leading-8 text-fg; }
+  .prose-post h2 { @apply mt-12 mb-4 text-3xl font-bold tracking-tight; font-stretch: 80%; }
+  .prose-post p { @apply my-5; }
+  .prose-post ul { @apply my-5 list-disc pl-5; }
+  .prose-post ol { @apply my-5 list-decimal pl-5; }
+  .prose-post blockquote { @apply my-8 border-l-2 border-fg pl-5 text-muted; }
+  .prose-post code { @apply rounded-sm bg-raised px-1.5 py-0.5 font-mono text-sm; }
+}
+
+/* Everything on an amber surface flips to dark ink, including its buttons. */
+.bg-hold {
+  --color-fg: var(--color-ink);
+  --color-panel: #ffffff;
+  color: var(--color-ink);
+}
+
+/* Signal flowing along the active connector */
+.flow {
+  stroke-dasharray: 6 10;
+  animation: flow 0.7s linear infinite;
+}
+@keyframes flow {
+  to { stroke-dashoffset: -16; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-duration: 0.01ms !important;
+  }
 }
