@@ -15,14 +15,17 @@ pnpm lint
 ## 구성
 
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
-- 그래픽: 직접 만든 SVG 컴포넌트, [cobe](https://github.com/shuding/cobe) 지구본, Magic UI(연결선), motion
+- 그래픽: 직접 만든 SVG 컴포넌트, [cobe](https://github.com/shuding/cobe) 지구본, Magic UI(연결선), motion, three.js(React Three Fiber, drei)
 
 | 그래픽 | 파일 (`src/components/graphics/`) |
 |---|---|
-| 에이전트 실행 그래프 (승인, 반려) | `run-graph.tsx` |
+| 첫 화면 3D 노트북 데모 (자동 재생, 스크롤 장면) | `../hero/` |
 | 리전 지구본 (끌어서 회전) | `globe.tsx` |
-| 도구 연결선 | `integration-beams.tsx` |
-| 승인 카드, 재시도 타임라인, 실행 히트맵 | `feature-visuals.tsx` |
+| 홈의 도구 화면 시연 (메일, DB, 결제, 채팅) | `tool-showcase.tsx` |
+| 도구 연결선 (제품 페이지) | `integration-beams.tsx` |
+| 홈의 가상 후기 라벨 띠 | `review-marquee.tsx` |
+| 홈의 제품 소개 장면 (근거 확인, 야간 처리, 재시도, 자동 재생) | `product-showcase.tsx` |
+| 승인 카드, 재시도 타임라인 (제품 페이지) | `feature-visuals.tsx` |
 | 절감 시간 계산기와 차트 | `savings-calculator.tsx` |
 | 자동화 단계 보기 | `workflow-stepper.tsx` |
 | 도입 전후 비교, 글 표지, 팀 그림 | `before-after.tsx`, `post-cover.tsx`, `avatar.tsx` |
@@ -34,7 +37,9 @@ pnpm lint
 - 색은 상태를 뜻합니다: 파랑(실행 중), 초록(완료), 앰버(사람의 결정). 앰버는 장식에 쓰지 않습니다. 오류는 빨강입니다.
 - 서체: 제목 Bricolage Grotesque, 본문 Instrument Sans, 실행 로그와 코드만 Geist Mono.
 - 모서리: 데이터는 직각(2px), 승인 카드만 둥글게.
-- 스크롤 등장 효과는 쓰지 않습니다. 움직임은 첫 화면의 실행 흐름과 사용자의 조작에 반응하는 것 위주입니다(지구본 자동 회전은 예외).
+- 첫 화면의 3D 노트북 장면만 스크롤에 반응합니다. 그 외 섹션에는 스크롤 등장 효과를 쓰지 않습니다. 움직임은 첫 화면의 실행 흐름과 사용자의 조작에 반응하는 것 위주입니다(지구본 자동 회전은 예외).
+
+- 유리 효과(`.glass`)는 움직이는 것 위에 떠 있는 면에만 씁니다: 헤더, 첫 화면의 설명 패널과 컨트롤. 글, 표, 데이터에는 쓰지 않습니다. 노트북 뒤의 빛은 실행 상태 색을 따릅니다.
 
 값은 `src/app/globals.css`에 있습니다.
 
@@ -42,6 +47,7 @@ pnpm lint
 
 - 회사명, 메뉴, 사이트 주소: `src/lib/site.ts` (본문 문구에 직접 쓴 회사명은 각 페이지에서 수정)
 - 요금제, 고객 사례, 채용 공고: `src/content/*.ts`
+- 후기와 로고: `src/content/reviews.ts`, 로고 파일은 `public/logos/` (같은 이름으로 덮어쓰면 교체됩니다)
 - 블로그: `src/content/blog/`에 마크다운 파일 추가
 
 ## 알아둘 점

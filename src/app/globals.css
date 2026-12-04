@@ -144,3 +144,85 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Home hero: pinned 3D scene on wide screens that allow motion; a normal block everywhere else. */
+@media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+  .hero-pin[data-3d="on"] {
+    height: 900svh;
+    background-color: #1d1d22;
+  }
+  .hero-pin[data-3d="on"] .hero-stage {
+    position: sticky;
+    top: 4rem;
+    height: calc(100svh - 4rem);
+    overflow: hidden;
+  }
+  .hero-pin[data-3d="on"] .hero-intro {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    z-index: 10;
+    width: 60%;
+    translate: 0 -55%;
+  }
+}
+
+/*
+ * Glass is only for surfaces that float over something moving: the header and the hero's
+ * explanation and controls. Solid fallback when blur is unsupported or the visitor asks for less transparency.
+ */
+@layer components {
+  .glass {
+    border: 1px solid rgb(255 255 255 / 0.14);
+    border-radius: var(--radius-sm);
+    background: rgb(255 255 255 / 0.06);
+    box-shadow: 0 16px 48px rgb(0 0 0 / 0.45);
+    -webkit-backdrop-filter: blur(20px) saturate(1.4);
+    backdrop-filter: blur(20px) saturate(1.4);
+  }
+  .glass-header {
+    background: rgb(0 0 0 / 0.6);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    backdrop-filter: blur(16px) saturate(1.4);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass, .glass-header { background: var(--color-panel); }
+  }
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    .glass, .glass-header {
+      background: var(--color-panel);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+}
+
+/* Light behind the laptop. Its colour is the run's state, so the glass has something to frost. */
+.state-glow {
+  mask-image: radial-gradient(closest-side, black, transparent);
+  transition: background-color 0.7s;
+}
+
+/* Review labels: two endless rows in opposite directions. Without motion, one complete grid. */
+.review-row { padding-inline: 5%; }
+.review-track { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.review-copy, .review-toggle { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .review-row {
+    overflow: hidden;
+    padding-inline: 0;
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+  .review-track { display: flex; gap: 0; width: max-content; animation: review-slide 102s linear infinite; }
+  /* Spacing sits inside each item so that half the track is exactly one repeat. */
+  .review-track > li { width: 20rem; margin-right: 1rem; flex: none; }
+  .review-track-right { animation-duration: 127s; animation-direction: reverse; }
+  .review-copy { display: flex; }
+  .review-toggle { display: inline-flex; }
+  .review-row:hover .review-track, [data-running="false"] .review-track { animation-play-state: paused; }
+}
+
+@keyframes review-slide {
+  to { transform: translateX(-50%); }
+}

@@ -48,7 +48,7 @@ export function Header() {
 
   return (
     <header
-      className="sticky top-0 z-50 border-b border-line bg-bg"
+      className="glass-header sticky top-0 z-50 border-b border-line"
       onKeyDown={(e) => e.key === "Escape" && close()}
     >
       <div className="flex h-16 w-full items-center justify-between px-[5%]">

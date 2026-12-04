@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { CallToAction, Section, SectionTitle } from "@/components/section";
-import { RunGraph } from "@/components/graphics/run-graph";
+import { HeroStage } from "@/components/hero/hero-stage";
 import { Globe } from "@/components/graphics/globe";
-import { ActivityHeatmap, ApprovalDemo, RetryTimeline } from "@/components/graphics/feature-visuals";
-import { IntegrationBeams } from "@/components/graphics/integration-beams";
+import { ProductShowcase } from "@/components/graphics/product-showcase";
+import { ToolShowcase } from "@/components/graphics/tool-showcase";
+import { ReviewMarquee } from "@/components/graphics/review-marquee";
 import { SavingsCalculator } from "@/components/graphics/savings-calculator";
 import { customers } from "@/content/customers";
 
@@ -12,40 +13,24 @@ const tasks = [
   "Summarize meeting notes", "Verify expense receipts", "Triage and route inquiries",
 ];
 
-function Feature({ title, body, children }: { title: string; body: string; children: React.ReactNode }) {
-  return (
-    <article className="grid gap-6 border-t border-line py-10 last:pb-0 lg:grid-cols-12 lg:gap-8">
-      <div className="lg:col-span-5">
-        <h3 className="title">{title}</h3>
-        <p className="mt-3 max-w-[44ch] leading-relaxed text-muted">{body}</p>
-      </div>
-      <div className="min-w-0 lg:col-span-7">{children}</div>
-    </article>
-  );
-}
-
 export default function Home() {
   return (
     <>
-      <section className="border-b border-fg">
-        <div className="frame py-10 sm:py-14">
-          <RunGraph>
-            <h1 className="display">
-              <span className="voice-routine">Agents handle the routine.</span>{" "}
-              <span className="voice-call">People make the call.</span>
-            </h1>
-            <p className="lead mt-6 max-w-[52ch]">
-              Synapt is an automation platform where AI agents split up the work and stop to ask before anything that is hard to undo.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/contact" className="btn btn-solid">Talk to us</Link>
-              <Link href="/product" className="btn btn-ghost">Explore the product</Link>
-            </div>
-          </RunGraph>
+      <HeroStage>
+        <h1 className="display">
+          <span className="voice-routine">Agents handle the routine.</span>{" "}
+          <span className="voice-call">People make the call.</span>
+        </h1>
+        <p className="lead mt-6 max-w-[52ch]">
+          Synapt is an automation platform where AI agents split up the work and stop to ask before anything that is hard to undo.
+        </p>
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link href="/contact" className="btn btn-solid">Talk to us</Link>
+          <Link href="/product" className="btn btn-ghost">Explore the product</Link>
         </div>
-      </section>
+      </HeroStage>
 
-      <section aria-labelledby="tasks-title" className="bg-panel">
+      <section id="tasks" aria-labelledby="tasks-title" className="scroll-mt-16 bg-panel">
         <div className="frame grid gap-6 py-12 lg:grid-cols-12">
           <h2 id="tasks-title" className="title lg:col-span-3">Work you can delegate</h2>
           <ul className="grid gap-x-8 sm:grid-cols-2 lg:col-span-9 lg:grid-cols-4">
@@ -60,22 +45,14 @@ export default function Home() {
         <SectionTitle title="Delegate without the worry">
           You always know what was done, why it paused, and where it will resume.
         </SectionTitle>
-        <Feature title="Asks with evidence" body="Every approval request carries the material the agent checked.">
-          <ApprovalDemo />
-        </Feature>
-        <Feature title="Same speed at night" body="Work is handled the moment it arrives, and only items needing approval are gathered for the morning.">
-          <ActivityHeatmap />
-        </Feature>
-        <Feature title="Retry only what failed" body="Finished work is never repeated. If a run is interrupted, it picks up where it stopped.">
-          <RetryTimeline />
-        </Feature>
+        <ProductShowcase />
       </Section>
 
       <Section>
         <SectionTitle title="Keep the tools you use">
-          Connect email, chat, payments and databases. Select a tool to see agents move to it.
+          Follow one refund through email, your database, payments and chat. Select a tool to look closer.
         </SectionTitle>
-        <IntegrationBeams />
+        <ToolShowcase />
       </Section>
 
       <Section>
@@ -109,6 +86,14 @@ export default function Home() {
           ))}
         </ul>
       </Section>
+
+      <section aria-labelledby="reviews-title" className="border-t border-line py-20 sm:py-28">
+        <div className="frame mb-12 grid gap-4 lg:grid-cols-12 lg:items-end lg:gap-8">
+          <h2 id="reviews-title" className="heading lg:col-span-7">What teams say after handing it off</h2>
+          <p className="lead lg:col-span-5">Sample reviews. People, companies and logos are fictional.</p>
+        </div>
+        <ReviewMarquee />
+      </section>
 
       <CallToAction />
     </>
