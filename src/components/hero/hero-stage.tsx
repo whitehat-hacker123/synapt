@@ -8,16 +8,10 @@ import { cn } from "@/lib/utils";
 import { ConsoleScreen, headline } from "./console-screen";
 import { chapterAt, CHAPTER_STOPS, copyAt, smooth, suckAt, TO_CENTRE, TO_LEFT, veilAt, zoomAt } from "./scroll";
 import { usePlayback } from "./use-playback";
-import { APPROVAL, color, DONE, Graph, scenarios } from "./workflows";
+import { APPROVAL, color, DONE, Graph } from "./workflows";
+import { useDict } from "@/i18n/client";
 
 const LaptopScene = dynamic(() => import("./laptop-scene"), { ssr: false });
-
-/** What each scenario says beside the laptop. One line per phase: work, draft, decision. */
-const story = [
-  { title: "Refunds, checked before they go out.", lines: ["Reads the order and shipping record.", "Drafts the refund under policy.", "Waits for an agent to approve $38."] },
-  { title: "412 invoices. 7 questions for you.", lines: ["Matches every invoice to dispatch.", "405 agree and need nothing.", "Asks before holding the other 7."] },
-  { title: "Admin rights need a yes.", lines: ["Plans 6 accounts for the new hire.", "Flags the 1 admin right.", "Rejected means nothing runs."] },
-];
 
 const MOTION_QUERY = "(prefers-reduced-motion: no-preference)";
 const WIDE_QUERY = "(min-width: 1024px)";
@@ -52,6 +46,8 @@ class SceneBoundary extends Component<{ onError: () => void; children: React.Rea
 }
 
 export function HeroStage({ children }: { children: React.ReactNode }) {
+  const hero = useDict().hero;
+  const { scenarios, story } = hero;
   const section = useRef<HTMLElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
@@ -133,7 +129,7 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
   const copy = story[play.index];
 
   const controls = (
-    <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Workflow demo controls">
+    <div className="flex flex-wrap items-center gap-2" role="group" aria-label={hero.controls}>
       {scenarios.map((item, i) => (
         <button
           key={item.name}
@@ -147,7 +143,7 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
       ))}
       <button type="button" className="btn btn-ghost gap-2" onClick={() => setPaused(!isPaused)}>
         {isPaused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
-        {isPaused ? "Play demo" : "Pause demo"}
+        {isPaused ? hero.play : hero.pause}
       </button>
     </div>
   );
@@ -208,7 +204,7 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
             <div className="pointer-events-none absolute inset-x-0 bottom-4 z-10 flex justify-center">
               <motion.div className="glass pointer-events-auto flex items-center gap-4 p-1.5" style={{ opacity: controlsOpacity }}>
                 {controls}
-                <a href="#tasks" className="btn btn-ghost">Skip demo</a>
+                <a href="#tasks" className="btn btn-ghost">{hero.skip}</a>
               </motion.div>
             </div>
           </>
@@ -221,20 +217,20 @@ export function HeroStage({ children }: { children: React.ReactNode }) {
             </ul>
             <div className={cn("approval mt-6 min-h-[21rem] max-w-xl transition-colors", play.waiting ? "bg-hold" : "bg-panel")}>
               <p className="font-medium">{play.scenario.prompt}</p>
-              <p className="mt-4 text-sm">Step {Math.min(play.step + 1, DONE)} of {DONE}</p>
-              <h3 className="mt-2 text-3xl leading-none font-[780] [font-stretch:80%]">{headline(play)}</h3>
+              <p className="mt-4 text-sm">{hero.step(Math.min(play.step + 1, DONE), DONE)}</p>
+              <h3 className="mt-2 text-3xl leading-none font-[780] [font-stretch:80%]">{headline(play, hero.headline)}</h3>
               {play.waiting && (
                 <>
                   <ul className="mt-4 divide-y divide-fg/25 border-y border-fg/25 text-sm">
                     {play.scenario.evidence.map((item) => <li key={item} className="py-2">{item}</li>)}
                   </ul>
                   <div className="mt-5 flex gap-3">
-                    <button type="button" className="btn btn-approve" onClick={() => play.decide("approved")}>Approve</button>
-                    <button type="button" className="btn btn-reject" onClick={() => play.decide("rejected")}>Reject</button>
+                    <button type="button" className="btn btn-approve" onClick={() => play.decide("approved")}>{hero.approve}</button>
+                    <button type="button" className="btn btn-reject" onClick={() => play.decide("rejected")}>{hero.reject}</button>
                   </div>
                 </>
               )}
-              {play.rejected && <p className="mt-4 text-muted">Nothing was executed.</p>}
+              {play.rejected && <p className="mt-4 text-muted">{hero.note.rejected}</p>}
             </div>
             <div className="mt-5">{controls}</div>
             <Graph layout="tall" steps={play.scenario.steps} statuses={play.statuses} className="mt-6 w-full max-w-sm" />

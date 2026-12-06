@@ -1,20 +1,23 @@
 "use client";
 
-import Link from "next/link";
+import { LocaleLink } from "@/components/locale-link";
+import { useDict, useLang } from "@/i18n/client";
 import { useState } from "react";
 import { Check } from "lucide-react";
-import { plans } from "@/content/pricing";
+import { pricing } from "@/content/pricing";
 import { cn } from "@/lib/utils";
 
 export function PricingPlans() {
   const [yearly, setYearly] = useState(true);
+  const t = useDict().pricing;
+  const { plans } = pricing[useLang()];
 
   return (
     <>
-      <div className="mb-10 flex w-full rounded-sm border border-line bg-panel p-1 sm:inline-flex sm:w-auto" role="group" aria-label="Billing period">
+      <div className="mb-10 flex w-full rounded-sm border border-line bg-panel p-1 sm:inline-flex sm:w-auto" role="group" aria-label={t.period}>
         {[
-          { label: "Monthly", value: false },
-          { label: "Yearly (about 20% off)", value: true },
+          { label: t.monthly, value: false },
+          { label: t.yearly, value: true },
         ].map((option) => (
           <button
             key={option.label}
@@ -42,10 +45,10 @@ export function PricingPlans() {
               <h2 className="title">{plan.name}</h2>
               <p className="mt-2 text-sm text-muted">{plan.summary}</p>
               <p className="mt-6 font-display text-5xl font-[760] tracking-tight tabular-nums [font-stretch:80%]">
-                {price === null ? "Contact us" : `$${price.toLocaleString("en-US")}`}
+                {price === null ? t.custom : `$${price.toLocaleString("en-US")}`}
               </p>
               <p className="mt-1 h-5 text-sm text-muted">
-                {price !== null && (yearly ? "Per month, billed yearly, excl. tax" : "Per month, excl. tax")}
+                {price !== null && (yearly ? t.billedYearly : t.billedMonthly)}
               </p>
               <ul className="my-7 space-y-3 text-sm">
                 {plan.features.map((feature) => (
@@ -55,9 +58,9 @@ export function PricingPlans() {
                   </li>
                 ))}
               </ul>
-              <Link href="/contact" className={cn("btn mt-auto", plan.featured ? "btn-solid" : "btn-ghost")}>
-                Contact us about {plan.name}
-              </Link>
+              <LocaleLink href="/contact" className={cn("btn mt-auto", plan.featured ? "btn-solid" : "btn-ghost")}>
+                {t.contactAbout(plan.name)}
+              </LocaleLink>
             </article>
           );
         })}

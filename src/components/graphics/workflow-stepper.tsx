@@ -1,37 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useDict } from "@/i18n/client";
 import { cn } from "@/lib/utils";
-
-const stages = [
-  {
-    title: "Describe it in words",
-    body: "Write the task the way you would normally say it.",
-    file: "request",
-    code: "Handle refund requests for delayed\norders according to policy.\nAsk me if it is over $30.",
-  },
-  {
-    title: "Review the flow",
-    body: "Read and edit the steps and permissions the agent built.",
-    file: "refund.flow.yaml",
-    code: "trigger: refund inquiry\nsteps:\n  - lookup: [order, shipping]\n  - draft: refund plan\n  - approve:\n      when: amount > 30\n  - execute: refund",
-  },
-  {
-    title: "Dry run",
-    body: "Run it on past tasks first and compare the results. Nothing is actually executed.",
-    file: "dry-run",
-    code: "$ synapt run refund --dry-run\nChecked 50 recent inquiries\n  auto-handled  41\n  need approval  7\n  cannot handle  2",
-  },
-  {
-    title: "Hand it off",
-    body: "Turn it on and it runs whenever work arrives, leaving a record.",
-    file: "run log",
-    code: "09:02  #1042  refund done\n09:07  #1043  awaiting approval\n09:11  #1044  refund done\n09:15  #1045  refund done",
-  },
-];
 
 export function WorkflowStepper() {
   const [active, setActive] = useState(0);
+  const { stages } = useDict().product;
   const stage = stages[active];
   return (
     <div className="grid gap-6 lg:grid-cols-2">

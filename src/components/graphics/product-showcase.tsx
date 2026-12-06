@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import Link from "next/link";
+import { LocaleLink } from "@/components/locale-link";
+import { useDict } from "@/i18n/client";
 import { useInView } from "motion/react";
 import { Check, FileText, LoaderCircle, Pause, Play, RotateCw, TriangleAlert } from "lucide-react";
+import { PLAYBACK_SPEED } from "@/lib/playback";
 import { cn } from "@/lib/utils";
 
 /*
@@ -35,7 +37,7 @@ function useScene(playing: boolean) {
   const [t, setT] = useState(0);
   useEffect(() => {
     if (!inView || !playing || reduced) return;
-    const timer = setInterval(() => setT((v) => (v + 1) % LOOP), TICK);
+    const timer = setInterval(() => setT((v) => (v + 1) % LOOP), TICK / PLAYBACK_SPEED);
     return () => clearInterval(timer);
   }, [inView, playing, reduced]);
   return { ref, t: reduced ? LOOP - 1 : t };
@@ -60,13 +62,10 @@ function Scene({ playing, title, body, className, children }: {
   );
 }
 
-const sources = [
-  { name: "Supplier contract", field: "Amount due", value: "$1,280", finding: "Matches the amount in the contract" },
-  { name: "Receiving log", field: "Units received", value: "40 of 40", finding: "Confirmed 40 units received" },
-  { name: "Payment history", field: "Same invoice", value: "None", finding: "No prior payment for the same invoice" },
-];
-
 function Evidence({ t }: { t: number }) {
+  const dict = useDict();
+  const d = dict.scenes;
+  const sources = d.sources.map((source, i) => ({ ...source, finding: dict.product.findings[i] }));
   const checked = (i: number) => t >= 18 + i * 14;
   const reading = (i: number) => !checked(i) && t >= 4 + i * 14;
   const asking = t >= 50;
@@ -90,7 +89,7 @@ function Evidence({ t }: { t: number }) {
               <span className="font-mono text-lg">{source.value}</span>
             </p>
             <div className="mt-2 h-px bg-line">
-              <div className={cn("h-px transition-[width] duration-[1400ms] ease-linear", checked(i) ? "bg-done" : "bg-run")} style={{ width: checked(i) || reading(i) ? "100%" : "0%" }} />
+              <div className={cn("h-px transition-[width] duration-[700ms] ease-linear", checked(i) ? "bg-done" : "bg-run")} style={{ width: checked(i) || reading(i) ? "100%" : "0%" }} />
             </div>
           </li>
         ))}
@@ -102,8 +101,8 @@ function Evidence({ t }: { t: number }) {
         ))}
       </svg>
       <div className={cn("approval min-h-[21rem] transition-colors duration-500", asking && !approved ? "bg-hold" : "border border-line bg-bg")}>
-        <p className="text-sm">{approved ? "Approved by a person" : asking ? "Waiting for your approval" : "Checking the evidence"}</p>
-        <p className="mt-2 text-3xl font-[780] tracking-tight [font-family:var(--font-display)] [font-stretch:80%]">Wire $1,280 to supplier</p>
+        <p className="text-sm">{approved ? d.approvedBy : asking ? d.waiting : d.checking}</p>
+        <p className="mt-2 text-3xl font-[780] tracking-tight [font-family:var(--font-display)] [font-stretch:80%]">{dict.product.wire}</p>
         <ul className="mt-5 divide-y divide-fg/20 border-y border-fg/20 text-sm">
           {sources.map((source, i) => (
             <li key={source.finding} className={cn("py-3 transition-opacity duration-500", checked(i) ? "opacity-100" : "opacity-25")}>{source.finding}</li>
@@ -116,7 +115,7 @@ function Evidence({ t }: { t: number }) {
             t >= 69 && !approved && "scale-95",
           )}
         >
-          {approved ? <><Check size={16} aria-hidden="true" /> Payment approved</> : "Approve payment"}
+          {approved ? <><Check size={16} aria-hidden="true" /> {d.paid}</> : dict.product.approvePayment}
         </p>
       </div>
     </div>
@@ -131,6 +130,7 @@ const hours = Array.from({ length: 24 }, (_, i) => {
 });
 
 function Night({ t }: { t: number }) {
+  const d = useDict().scenes;
   const now = Math.min(24, Math.floor(t / 3));
   const shown = hours.slice(0, now);
   const held = shown.filter((h) => h.held).length;
@@ -140,9 +140,9 @@ function Night({ t }: { t: number }) {
     <div className="rounded-sm border border-line bg-bg p-4 sm:p-5">
       <div className="flex items-end justify-between gap-4">
         <p className="font-mono text-4xl tabular-nums">{clock}:00</p>
-        <p className="text-right text-sm text-muted">Sample day</p>
+        <p className="text-right text-sm text-muted">{d.sampleDay}</p>
       </div>
-      <div className="mt-5 flex h-36 items-end gap-[3px]" role="img" aria-label="Sample chart: runs continue through the night, and three items wait for a person in the morning">
+      <div className="mt-5 flex h-36 items-end gap-[3px]" role="img" aria-label={d.chartLabel}>
         {hours.map((h, i) => (
           <div key={h.hour} className="relative flex h-full flex-1 items-end">
             <div
@@ -155,18 +155,18 @@ function Night({ t }: { t: number }) {
       </div>
       <div className="mt-2 flex justify-between text-xs text-muted">
         <span>18:00</span>
-        <span>Night</span>
+        <span>{d.nightLabel}</span>
         <span>06:00</span>
-        <span>Office hours</span>
+        <span>{d.officeLabel}</span>
         <span>17:00</span>
       </div>
       <dl className="mt-5 grid grid-cols-2 gap-px bg-line">
         <div className="bg-bg pt-4">
-          <dt className="text-sm text-muted">Handled on arrival</dt>
+          <dt className="text-sm text-muted">{d.handled}</dt>
           <dd className="mt-1 text-3xl font-bold tabular-nums">{handled}</dd>
         </div>
         <div className="bg-bg pt-4 pl-4">
-          <dt className="text-sm text-muted">Held for a person</dt>
+          <dt className="text-sm text-muted">{d.held}</dt>
           <dd className={cn("mt-1 inline-block text-3xl font-bold tabular-nums", held > 0 && "bg-hold px-2 text-ink")}>{held}</dd>
         </div>
       </dl>
@@ -174,9 +174,9 @@ function Night({ t }: { t: number }) {
   );
 }
 
-const steps = ["Look up order", "Cancel payment", "Send notice"];
-
 function Retry({ t }: { t: number }) {
+  const d = useDict().scenes;
+  const { steps, stepState: label } = d;
   const failed = t >= 34 && t < 50;
   const retrying = t >= 50 && t < 68;
   const state = (i: number) => {
@@ -184,7 +184,6 @@ function Retry({ t }: { t: number }) {
     if (i === 1) return t >= 68 ? "done" : retrying ? "retrying" : failed ? "failed" : t >= 18 ? "running" : "idle";
     return t >= 82 ? "done" : t >= 68 ? "running" : "idle";
   };
-  const label = { idle: "Queued", running: "Running", failed: "Timed out", retrying: "Retrying this step only", done: "Done" };
   return (
     <div className="rounded-sm border border-line bg-bg p-4 sm:p-5">
       <ol className="space-y-3">
@@ -205,31 +204,32 @@ function Retry({ t }: { t: number }) {
                 <span className="block font-semibold">{name}</span>
                 <span className="block text-sm text-muted">{label[s]}</span>
               </span>
-              {i === 0 && t >= 50 && <span className="ml-auto rounded-sm border border-line px-2 py-1 text-xs text-muted">Kept, not repeated</span>}
+              {i === 0 && t >= 50 && <span className="ml-auto rounded-sm border border-line px-2 py-1 text-xs text-muted">{d.kept}</span>}
             </li>
           );
         })}
       </ol>
       <p className="mt-4 font-mono text-xs text-muted">
-        {t >= 82 ? "Run complete. 1 step retried, 0 repeated." : t >= 34 ? "Resuming from the point of failure." : "Each step saves its result."}
+        {t >= 82 ? d.complete : t >= 34 ? d.resuming : d.saving}
       </p>
     </div>
   );
 }
 
 export function ProductShowcase() {
+  const d = useDict().scenes;
   const [playing, setPlaying] = useState(true);
   const reduced = useReducedMotion();
   return (
     <>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Scene playing={playing} className="lg:col-span-2" title="Asks with evidence" body="Every approval request carries the material the agent checked.">
+        <Scene playing={playing} className="lg:col-span-2" title={d.evidence.title} body={d.evidence.body}>
           {(t) => <Evidence t={t} />}
         </Scene>
-        <Scene playing={playing} title="Same speed at night" body="Work is handled the moment it arrives, and only items needing approval are gathered for the morning.">
+        <Scene playing={playing} title={d.night.title} body={d.night.body}>
           {(t) => <Night t={t} />}
         </Scene>
-        <Scene playing={playing} title="Retry only what failed" body="Finished work is never repeated. If a run is interrupted, it picks up where it stopped.">
+        <Scene playing={playing} title={d.retry.title} body={d.retry.body}>
           {(t) => <Retry t={t} />}
         </Scene>
       </div>
@@ -237,10 +237,10 @@ export function ProductShowcase() {
         {!reduced && (
           <button type="button" className="btn btn-ghost gap-2" onClick={() => setPlaying(!playing)}>
             {playing ? <Pause size={15} aria-hidden="true" /> : <Play size={15} aria-hidden="true" />}
-            {playing ? "Pause scenes" : "Play scenes"}
+            {playing ? d.pause : d.play}
           </button>
         )}
-        <Link href="/product" className="btn btn-solid ml-auto">Explore the product</Link>
+        <LocaleLink href="/product" className="btn btn-solid ml-auto">{d.explore}</LocaleLink>
       </div>
     </>
   );

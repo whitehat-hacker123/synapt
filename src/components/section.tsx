@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { LocaleLink } from "@/components/locale-link";
 import { cn } from "@/lib/utils";
+import { getDict } from "@/i18n/server";
 
 export function Section({ className, children }: { className?: string; children: React.ReactNode }) {
   return (
@@ -30,25 +31,26 @@ export function PageHero({ title, children }: { title: string; children: React.R
 }
 
 /** The closing section is itself an approval request: the visitor is the person who decides. */
-export function CallToAction() {
+export async function CallToAction() {
+  const t = (await getDict()).cta;
   return (
     <Section className="grid gap-10 lg:grid-cols-12 lg:items-center">
       <div className="lg:col-span-6">
-        <h2 className="heading">Hand off your first task</h2>
+        <h2 className="heading">{t.title}</h2>
         <p className="lead mt-4 max-w-[46ch]">
-          Tell us which task you want to automate, and we will start by designing where a person&apos;s approval is needed.
+          {t.body}
         </p>
       </div>
       <div className="approval bg-hold lg:col-span-5 lg:col-start-8">
-        <h3 className="title">Approve your first automation?</h3>
+        <h3 className="title">{t.question}</h3>
         <ul className="mt-5 divide-y divide-fg/25 border-y border-fg/25">
-          <li className="py-3">We mark every step that needs a person.</li>
-          <li className="py-3">You test it on past tasks before anything runs.</li>
-          <li className="py-3">One button stops it at any time.</li>
+          {t.points.map((point) => (
+            <li key={point} className="py-3">{point}</li>
+          ))}
         </ul>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href="/contact" className="btn btn-approve">Approve and talk to us</Link>
-          <Link href="/pricing" className="btn btn-reject">See pricing first</Link>
+          <LocaleLink href="/contact" className="btn btn-approve">{t.approve}</LocaleLink>
+          <LocaleLink href="/pricing" className="btn btn-reject">{t.later}</LocaleLink>
         </div>
       </div>
     </Section>

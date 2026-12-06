@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useDict } from "@/i18n/client";
 
-const RATE = 0.7;
+export const RATE = 0.7;
 const W = 600;
 const H = 240;
 const PAD = { left: 70, right: 14, top: 14, bottom: 36 };
@@ -33,6 +34,7 @@ function Slider(props: { label: string; unit: string; value: number; min: number
 }
 
 export function SavingsCalculator() {
+  const d = useDict().calculator;
   const [tasks, setTasks] = useState(1200);
   const [minutes, setMinutes] = useState(8);
   const [active, setActive] = useState<number | null>(null);
@@ -47,29 +49,29 @@ export function SavingsCalculator() {
   return (
     <div className="grid gap-px overflow-hidden rounded-sm border border-line bg-line lg:grid-cols-[1fr_1.6fr]">
       <div className="space-y-8 bg-panel p-6">
-        <Slider label="Repeated tasks per month" unit=" tasks" value={tasks} min={100} max={5000} step={100} onChange={setTasks} />
-        <Slider label="Minutes per task" unit=" min" value={minutes} min={2} max={30} step={1} onChange={setMinutes} />
+        <Slider label={d.tasks} unit={d.taskUnit} value={tasks} min={100} max={5000} step={100} onChange={setTasks} />
+        <Slider label={d.minutes} unit={d.minuteUnit} value={minutes} min={2} max={30} step={1} onChange={setMinutes} />
         <div>
-          <p className="text-sm text-muted">Hours back each month</p>
-          <p className="mt-1 font-display text-6xl font-[780] tabular-nums [font-stretch:80%]">{num(monthly)} hrs</p>
+          <p className="text-sm text-muted">{d.back}</p>
+          <p className="mt-1 font-display text-6xl font-[780] tabular-nums [font-stretch:80%]">{d.hours(num(monthly))}</p>
         </div>
         <p className="text-xs leading-relaxed text-muted">
-          Sample calculation assuming agents handle {RATE * 100}% of the work. Actual results vary by task.
+          {d.note(RATE * 100)}
         </p>
       </div>
 
       <figure className="bg-panel p-4 sm:p-6">
         <figcaption className="flex flex-wrap justify-between gap-2 text-sm">
-          <span className="font-semibold">Cumulative hours saved</span>
+          <span className="font-semibold">{d.chart}</span>
           <span className="text-muted tabular-nums" aria-live="polite">
-            Through month {shown}: {num(monthly * shown)} hrs
+            {d.through(shown, num(monthly * shown))}
           </span>
         </figcaption>
         <svg
           viewBox={`0 0 ${W} ${H}`}
           className="mt-4 w-full touch-pan-y"
           role="img"
-          aria-label={`Cumulative hours saved over 12 months: ${num(max)} hrs`}
+          aria-label={d.chartLabel(num(max))}
           tabIndex={0}
           onPointerMove={(e) => {
             const box = e.currentTarget.getBoundingClientRect();
@@ -95,7 +97,7 @@ export function SavingsCalculator() {
           ))}
           {[1, 4, 8, 12].map((m) => (
             <text key={m} x={x(m)} y={H - 8} textAnchor={m === 12 ? "end" : "middle"} className="text-[22px] sm:text-xs" fill="var(--color-muted)">
-              M{m}
+              {d.monthTick(m)}
             </text>
           ))}
           <path d={`${line} L${x(12)},${y(0)} L${x(1)},${y(0)} Z`} fill="var(--color-run)" opacity={0.14} />
@@ -104,12 +106,12 @@ export function SavingsCalculator() {
           <circle cx={x(shown)} cy={y(monthly * shown)} r={5} fill="var(--color-run)" stroke="var(--color-panel)" strokeWidth={2} />
         </svg>
         <details className="mt-3 text-sm">
-          <summary className="cursor-pointer text-muted">View as table</summary>
+          <summary className="cursor-pointer text-muted">{d.table}</summary>
           <table className="mt-3 w-full text-left tabular-nums">
             <thead>
               <tr className="border-b border-line text-muted">
-                <th className="py-1.5 font-medium">Month</th>
-                <th className="py-1.5 font-medium">Cumulative hours</th>
+                <th className="py-1.5 font-medium">{d.month}</th>
+                <th className="py-1.5 font-medium">{d.cumulative}</th>
               </tr>
             </thead>
             <tbody>

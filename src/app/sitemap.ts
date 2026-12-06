@@ -1,15 +1,19 @@
 import type { MetadataRoute } from "next";
 import { customers } from "@/content/customers";
+import { defaultLocale, locales } from "@/i18n/config";
 import { getPosts } from "@/lib/blog";
 import { site } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     "",
-    ...site.nav.map((item) => item.href),
+    ...site.nav,
     "/contact",
-    ...customers.map((c) => `/customers/${c.slug}`),
-    ...getPosts().map((p) => `/blog/${p.slug}`),
+    ...customers[defaultLocale].map((c) => `/customers/${c.slug}`),
+    ...getPosts(defaultLocale).map((p) => `/blog/${p.slug}`),
   ];
-  return paths.map((path) => ({ url: `${site.url}${path}` }));
+  return paths.flatMap((path) => {
+    const languages = Object.fromEntries(locales.map((lang) => [lang, `${site.url}/${lang}${path}`]));
+    return locales.map((lang) => ({ url: languages[lang], alternates: { languages } }));
+  });
 }

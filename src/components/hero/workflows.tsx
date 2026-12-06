@@ -1,49 +1,8 @@
-type Step = { label: string; log: string };
+"use client";
 
-export const scenarios: { name: string; prompt: string; question: string; evidence: string[]; steps: Step[] }[] = [
-  {
-    name: "Refund",
-    prompt: "Handle the refund request for the delayed order according to policy",
-    question: "Refund $38?",
-    evidence: ["Order and $38 payment confirmed", "Delivery is 4 days past the promised date", "Policy allows a full refund for delays"],
-    steps: [
-      { label: "Intake", log: "Received 1 refund inquiry" },
-      { label: "Order lookup", log: "Confirmed the order and a $38 payment" },
-      { label: "Shipping lookup", log: "Delivery is 4 days past the promised date" },
-      { label: "Draft refund", log: "Proposing a full refund under the delay-compensation policy" },
-      { label: "Agent approval", log: "Waiting for the agent's approval" },
-      { label: "Issue refund", log: "Refunded and sent the customer a notice" },
-    ],
-  },
-  {
-    name: "Invoice match",
-    prompt: "Match this month's carrier invoices against dispatch records and tell me only the ones that differ",
-    question: "Hold payment on 7 mismatches?",
-    evidence: ["412 invoices read against 412 records", "405 amounts match", "7 differ from the contract rate"],
-    steps: [
-      { label: "Collect invoices", log: "Gathered 412 invoices" },
-      { label: "Dispatch records", log: "Read 412 dispatch records" },
-      { label: "Contract rates", log: "Checked each carrier's rate sheet" },
-      { label: "Diff analysis", log: "405 match, 7 have different amounts" },
-      { label: "Agent approval", log: "Waiting for the agent's approval" },
-      { label: "Hold payment", log: "Held 7 items and asked the carrier to confirm" },
-    ],
-  },
-  {
-    name: "Onboarding",
-    prompt: "Prepare accounts and equipment for the designer joining next week",
-    question: "Issue design-tool admin rights?",
-    evidence: ["Start date and role confirmed", "6 accounts needed for the role", "Only 1 of them is an admin right"],
-    steps: [
-      { label: "Hire record", log: "Confirmed the start date and role" },
-      { label: "Account list", log: "Picked 6 accounts needed for the role" },
-      { label: "Equipment stock", log: "Laptop and monitor are in stock" },
-      { label: "Draft plan", log: "1 admin right needs approval" },
-      { label: "Manager approval", log: "Waiting for the manager's approval" },
-      { label: "Issue accounts", log: "Issued accounts and scheduled the welcome email" },
-    ],
-  },
-];
+import { useDict } from "@/i18n/client";
+
+type Step = { label: string; log: string };
 
 export const levels = [0, 1, 1, 2, 3, 4];
 const edges = [[0, 1], [0, 2], [1, 3], [2, 3], [3, 4], [4, 5]];
@@ -60,14 +19,6 @@ export const color: Record<Status, string> = {
   done: "var(--color-done)",
   rejected: "var(--color-fg)",
 };
-export const statusLabel: Record<Status, string> = {
-  idle: "Idle",
-  running: "Running",
-  waiting: "Needs approval",
-  done: "Done",
-  rejected: "Rejected",
-};
-
 const layouts = {
   wide: {
     view: "0 0 960 320",
@@ -96,6 +47,7 @@ export function Graph({
   className: string;
 }) {
   const { view, w, vertical, at } = layouts[layout];
+  const statusLabel = useDict().hero.status;
   return (
     <svg viewBox={view} className={className} aria-hidden="true">
       {edges.map(([a, b]) => {

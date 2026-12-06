@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import { Check, RotateCw, TriangleAlert } from "lucide-react";
+import { useDict } from "@/i18n/client";
 
 export function ApprovalDemo() {
   const [approved, setApproved] = useState(false);
+  const t = useDict().product;
   return (
     <div className={approved ? "approval max-w-xl bg-panel text-sm" : "approval max-w-xl bg-hold text-sm"}>
-      <p className="title">Wire $1,280 to supplier</p>
+      <p className="title">{t.wire}</p>
       <ul className="mt-4 divide-y divide-fg/20 border-y border-fg/20 [&>li]:py-2.5">
-        <li>Matches the amount in the contract</li>
-        <li>Confirmed 40 units received</li>
-        <li>No prior payment for the same invoice</li>
+        {t.findings.map((finding) => (
+          <li key={finding}>{finding}</li>
+        ))}
       </ul>
       <button
         type="button"
@@ -20,10 +22,10 @@ export function ApprovalDemo() {
       >
         {approved ? (
           <>
-            <Check size={16} /> Approved, click to undo
+            <Check size={16} /> {t.approvedUndo}
           </>
         ) : (
-          "Approve payment"
+          t.approvePayment
         )}
       </button>
     </div>
@@ -31,16 +33,19 @@ export function ApprovalDemo() {
 }
 
 const retrySteps = [
-  { name: "Look up order", width: 22, start: 0, tone: "bg-done", note: "Done", icon: Check },
-  { name: "Cancel payment", width: 20, start: 22, tone: "bg-fail", note: "Timed out", icon: TriangleAlert },
-  { name: "Retry payment", width: 26, start: 48, tone: "bg-run", note: "Retry this step only", icon: RotateCw },
-  { name: "Send notice", width: 24, start: 76, tone: "bg-done", note: "Done", icon: Check },
+  { width: 22, start: 0, tone: "bg-done", icon: Check },
+  { width: 20, start: 22, tone: "bg-fail", icon: TriangleAlert },
+  { width: 26, start: 48, tone: "bg-run", icon: RotateCw },
+  { width: 24, start: 76, tone: "bg-done", icon: Check },
 ];
 
 export function RetryTimeline() {
+  const words = useDict().product.retrySteps;
   return (
     <ul className="space-y-3 rounded-sm border border-line bg-panel p-4 text-xs">
-      {retrySteps.map(({ name, width, start, tone, note, icon: Icon }) => (
+      {retrySteps.map(({ width, start, tone, icon: Icon }, i) => {
+        const { name, note } = words[i];
+        return (
         <li key={name}>
           <div className="mb-1.5 flex items-center justify-between gap-2">
             <span className="font-medium">{name}</span>
@@ -52,7 +57,8 @@ export function RetryTimeline() {
             <div className={`h-full rounded-full ${tone}`} style={{ width: `${width}%`, marginLeft: `${start}%` }} />
           </div>
         </li>
-      ))}
+        );
+      })}
     </ul>
   );
 }

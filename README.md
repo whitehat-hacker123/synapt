@@ -15,6 +15,7 @@ pnpm lint
 ## 구성
 
 - Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS 4
+- 페이지는 `src/app/[lang]/` 아래에 있습니다.
 - 그래픽: 직접 만든 SVG 컴포넌트, [cobe](https://github.com/shuding/cobe) 지구본, Magic UI(연결선), motion, three.js(React Three Fiber, drei)
 
 | 그래픽 | 파일 (`src/components/graphics/`) |
@@ -26,7 +27,9 @@ pnpm lint
 | 홈의 가상 후기 라벨 띠 | `review-marquee.tsx` |
 | 홈의 제품 소개 장면 (근거 확인, 야간 처리, 재시도, 자동 재생) | `product-showcase.tsx` |
 | 승인 카드, 재시도 타임라인 (제품 페이지) | `feature-visuals.tsx` |
-| 절감 시간 계산기와 차트 | `savings-calculator.tsx` |
+| 홈의 도입 전후 시간 비교 (월말 마감, 1초에 12시간) | `month-end-race.tsx` |
+| 홈의 세 팀 1년 절감 시간 (자동 재생) | `team-hours.tsx` |
+| 절감 시간 계산기와 차트 (요금 페이지) | `savings-calculator.tsx` |
 | 자동화 단계 보기 | `workflow-stepper.tsx` |
 | 도입 전후 비교, 글 표지, 팀 그림 | `before-after.tsx`, `post-cover.tsx`, `avatar.tsx` |
 
@@ -43,12 +46,21 @@ pnpm lint
 
 값은 `src/app/globals.css`에 있습니다.
 
+## 언어 (영어, 한국어)
+
+주소가 `/en/...`, `/ko/...`로 나뉩니다. 언어 없이 들어오면 `src/proxy.ts`가 헤더에서 고른 언어(쿠키), 없으면 브라우저 언어로 보냅니다. 지원하지 않는 언어는 영어입니다.
+
+- 화면 문구: `src/i18n/en.ts`, `ko.ts`. 한쪽에 빠진 항목이 있으면 타입 검사가 실패합니다.
+- 서버 컴포넌트는 `getDict()`(`src/i18n/server.ts`), 클라이언트 컴포넌트는 `useDict()`(`client.tsx`)를 씁니다.
+- 사이트 안의 링크는 `LocaleLink`를 씁니다. 언어 접두사 없이 `href="/pricing"`처럼 적습니다.
+- 회사·고객사·요금제 이름은 두 언어에서 영어 그대로입니다. 한글 서체는 Pretendard입니다.
+
 ## 내용 수정
 
-- 회사명, 메뉴, 사이트 주소: `src/lib/site.ts` (본문 문구에 직접 쓴 회사명은 각 페이지에서 수정)
-- 요금제, 고객 사례, 채용 공고: `src/content/*.ts`
-- 후기와 로고: `src/content/reviews.ts`, 로고 파일은 `public/logos/` (같은 이름으로 덮어쓰면 교체됩니다)
-- 블로그: `src/content/blog/`에 마크다운 파일 추가
+- 회사명, 메뉴 순서, 사이트 주소: `src/lib/site.ts`. 메뉴 이름과 소개 문구는 `src/i18n/`
+- 요금제, 고객 사례, 채용 공고: `src/content/*.ts` (언어별 값이 같은 파일에 있습니다)
+- 후기: `src/content/reviews.ts`, 로고 파일은 `public/logos/` (같은 이름으로 덮어쓰면 교체됩니다). 로고 생성 프롬프트는 `docs/logo-prompts.md`
+- 블로그: `src/content/blog/en/`, `ko/`에 같은 파일 이름으로 마크다운 추가
 
 ## 알아둘 점
 

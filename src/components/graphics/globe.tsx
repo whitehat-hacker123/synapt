@@ -2,6 +2,7 @@
 
 import createGlobe from "cobe";
 import { useEffect, useRef } from "react";
+import { useDict } from "@/i18n/client";
 
 const seoul: [number, number] = [37.57, 126.98];
 const regions: [number, number][] = [
@@ -12,6 +13,7 @@ const regions: [number, number][] = [
 ];
 
 export function Globe() {
+  const label = useDict().globe;
   const holderRef = useRef<HTMLDivElement>(null);
   const drag = useRef<number | null>(null);
   const phi = useRef(2.6);
@@ -75,7 +77,7 @@ export function Globe() {
     <div
       ref={holderRef}
       role="img"
-      aria-label="A globe with Tokyo, Singapore, Frankfurt and San Francisco regions connected to Seoul"
+      aria-label={label}
       className="mx-auto aspect-square w-full max-w-[520px] cursor-grab touch-pan-y active:cursor-grabbing"
       onPointerDown={(e) => {
         drag.current = e.clientX;

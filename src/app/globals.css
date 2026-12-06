@@ -2,6 +2,8 @@
 @import "@fontsource-variable/bricolage-grotesque/wdth.css";
 @import "@fontsource-variable/instrument-sans";
 @import "@fontsource-variable/geist-mono";
+/* Hangul: the Latin fonts have none, so it falls through to Pretendard. Only the glyphs a page uses are downloaded. */
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 /*
  * Color means state: run = running, done = finished, hold = a person has to decide.
@@ -22,9 +24,9 @@
   /* Text that sits on hold (amber), in any theme */
   --color-ink: #141414;
 
-  --font-sans: "Instrument Sans Variable", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", system-ui, sans-serif;
-  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --font-sans: "Instrument Sans Variable", "Pretendard Variable", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", "Pretendard Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Pretendard Variable", ui-monospace, monospace;
 
   --radius-sm: 2px;
   --radius-card: 28px;
@@ -120,6 +122,18 @@ body {
   .prose-post code { @apply rounded-sm bg-raised px-1.5 py-0.5 font-mono text-sm; }
 }
 
+/*
+ * Korean: break lines between words, give the taller glyphs more line height, and carry the
+ * headline contrast with weight alone because Pretendard has no width axis.
+ */
+@layer components {
+  :lang(ko) { word-break: keep-all; }
+  html:lang(ko) .display { font-size: clamp(2.5rem, 5.4vw, 5.5rem); line-height: 1.14; letter-spacing: -0.03em; }
+  html:lang(ko) .voice-routine { font-weight: 250; }
+  html:lang(ko) .voice-call { font-weight: 850; }
+  html:lang(ko) .heading { line-height: 1.2; }
+}
+
 /* Everything on an amber surface flips to dark ink, including its buttons. */
 .bg-hold {
   --color-fg: var(--color-ink);
@@ -130,7 +144,7 @@ body {
 /* Signal flowing along the active connector */
 .flow {
   stroke-dasharray: 6 10;
-  animation: flow 0.7s linear infinite;
+  animation: flow 0.35s linear infinite;
 }
 @keyframes flow {
   to { stroke-dashoffset: -16; }
@@ -205,7 +219,7 @@ body {
 
 /* Review labels: two endless rows in opposite directions. Without motion, one complete grid. */
 .review-row { padding-inline: 5%; }
-.review-track { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.review-track { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr)); }
 .review-copy, .review-toggle { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -214,10 +228,10 @@ body {
     padding-inline: 0;
     mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
   }
-  .review-track { display: flex; gap: 0; width: max-content; animation: review-slide 102s linear infinite; }
+  .review-track { display: flex; gap: 0; width: max-content; animation: review-slide 150s linear infinite; }
   /* Spacing sits inside each item so that half the track is exactly one repeat. */
-  .review-track > li { width: 20rem; margin-right: 1rem; flex: none; }
-  .review-track-right { animation-duration: 127s; animation-direction: reverse; }
+  .review-track > li { width: min(30rem, 84vw); margin-right: 1rem; flex: none; }
+  .review-track-right { animation-duration: 189s; animation-direction: reverse; }
   .review-copy { display: flex; }
   .review-toggle { display: inline-flex; }
   .review-row:hover .review-track, [data-running="false"] .review-track { animation-play-state: paused; }

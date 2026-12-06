@@ -1,9 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { APPROVAL, DONE, levels, scenarios, type Decision, type Status } from "./workflows";
+import { PLAYBACK_SPEED } from "@/lib/playback";
+import { useDict } from "@/i18n/client";
+import { defaultLocale } from "@/i18n/config";
+import { dictionaries } from "@/i18n/dictionaries";
+import { APPROVAL, DONE, levels, type Decision, type Status } from "./workflows";
 
-/** Timeline of one scenario, in ms. */
+/** Timeline of one scenario, in timeline ms. Real time is this divided by PLAYBACK_SPEED. */
 const TICK = 100;
 const STARTS = [0, 1100, 2300, 3300];
 export const CURSOR_IN = 6800;
@@ -12,11 +16,14 @@ const DECIDE = 7700;
 const ISSUE = 8500;
 const FINISH = 9500;
 const LENGTH = 12000;
+/** Every language has the same workflows, so the count does not depend on it. */
+const COUNT = dictionaries[defaultLocale].hero.scenarios.length;
 /** The reviewer in the demo turns down the last scenario, to show that nothing runs without a yes. */
-const demoDecision = (index: number): Exclude<Decision, null> => (index === scenarios.length - 1 ? "rejected" : "approved");
+const demoDecision = (index: number): Exclude<Decision, null> => (index === COUNT - 1 ? "rejected" : "approved");
 
 /** With `repeat`, the current scenario starts over instead of moving to the next one. */
 export function usePlayback(active: boolean, repeat: boolean) {
+  const { scenarios } = useDict().hero;
   const [state, setState] = useState<{ index: number; t: number; own: Decision }>({ index: 0, t: 0, own: null });
 
   useEffect(() => {
@@ -24,9 +31,9 @@ export function usePlayback(active: boolean, repeat: boolean) {
     const timer = setInterval(() => {
       if (document.hidden) return;
       setState((s) =>
-        s.t + TICK < LENGTH ? { ...s, t: s.t + TICK } : { index: repeat ? s.index : (s.index + 1) % scenarios.length, t: 0, own: null },
+        s.t + TICK < LENGTH ? { ...s, t: s.t + TICK } : { index: repeat ? s.index : (s.index + 1) % COUNT, t: 0, own: null },
       );
-    }, TICK);
+    }, TICK / PLAYBACK_SPEED);
     return () => clearInterval(timer);
   }, [active, repeat]);
 
