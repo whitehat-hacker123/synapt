@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { useInView } from "motion/react";
+import { useInView, useMotionValueEvent, useScroll } from "motion/react";
+import { useScrollScenes } from "@/lib/use-media";
 import { Check, RotateCcw } from "lucide-react";
 import { customers } from "@/content/customers";
 import { useDict } from "@/i18n/client";
@@ -18,6 +19,10 @@ const [time, checks] = customer.metrics;
 
 const HOURS_PER_SECOND = 12;
 const SUMMARY_MS = 200;
+// Pinned scene: where the stage sticks (below the 4rem header) and which part of the scroll runs the clocks.
+const STICK_TOP = 80;
+const RUN_FROM = 0.12;
+const RUN_TO = 0.8;
 
 const PER_SQUARE = 10;
 const COLS = 28;
@@ -97,11 +102,26 @@ export function MonthEndRace() {
   // Starts when the top passes just above mid-screen. A share of the block would never be reached on short screens.
   const inView = useInView(ref, { once: true, margin: "0px 0px -45% 0px" });
   const reduced = useSyncExternalStore(subscribeReduced, () => window.matchMedia(reducedQuery).matches, () => false);
+  // On wide screens that allow motion the scene pins and scrolling is the clock.
+  const scrub = useScrollScenes();
+  const wrap = useRef<HTMLDivElement>(null);
+  const spacer = useRef<HTMLDivElement>(null);
   const [elapsed, setElapsed] = useState(0);
   const [run, setRun] = useState(0);
+  const { scrollY } = useScroll();
+
+  /* 0 when the stage sticks, 1 when it lets go. Build 0-0.12, the clocks run 0.12-0.80, then it holds on the summary. */
+  const follow = () => {
+    if (!scrub || !wrap.current || !spacer.current) return;
+    const p = Math.min(1, Math.max(0, (STICK_TOP - wrap.current.getBoundingClientRect().top) / spacer.current.offsetHeight));
+    setElapsed(Math.min(1, Math.max(0, (p - RUN_FROM) / (RUN_TO - RUN_FROM))) * RACE_MS);
+  };
+  useMotionValueEvent(scrollY, "change", follow);
+  // Loaded or restored part-way down the page, before any scroll event.
+  useEffect(follow, [scrub]);
 
   useEffect(() => {
-    if (!inView || reduced) return;
+    if (!inView || reduced || scrub) return;
     let frame = 0;
     let start: number | undefined;
     const tick = (now: number) => {
@@ -112,14 +132,14 @@ export function MonthEndRace() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [inView, reduced, run]);
+  }, [inView, reduced, scrub, run]);
 
   const t = reduced ? RACE_MS : elapsed;
   const hours = (t / RACE_MS) * time.before;
   const finished = t >= RACE_MS;
 
-  return (
-    <div ref={ref}>
+  const stage = (
+    <>
       <div className="grid gap-px overflow-hidden rounded-sm border border-line bg-line lg:grid-cols-2">
         <Lane title={d.without} hours={hours} total={time.before} count={checks.before} assisted={false} />
         <Lane title={d.with} hours={hours} total={time.after} count={checks.after} assisted />
@@ -132,17 +152,27 @@ export function MonthEndRace() {
         >
           {d.summary(num(hoursBack), fewer)}
         </p>
-        <button
-          type="button"
-          className="btn btn-ghost gap-2 motion-reduce:hidden"
-          onClick={() => {
-            setElapsed(0);
-            setRun(run + 1);
-          }}
-        >
-          <RotateCcw size={15} aria-hidden="true" /> {d.replay}
-        </button>
+        {!scrub && (
+          <button
+            type="button"
+            className="btn btn-ghost gap-2 motion-reduce:hidden"
+            onClick={() => {
+              setElapsed(0);
+              setRun(run + 1);
+            }}
+          >
+            <RotateCcw size={15} aria-hidden="true" /> {d.replay}
+          </button>
+        )}
       </div>
+    </>
+  );
+
+  if (!scrub) return <div ref={ref}>{stage}</div>;
+  return (
+    <div ref={wrap}>
+      <div className="sticky bg-black" style={{ top: STICK_TOP }}>{stage}</div>
+      <div ref={spacer} aria-hidden="true" style={{ height: "220svh" }} />
     </div>
   );
 }

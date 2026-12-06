@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { LocaleLink } from "@/components/locale-link";
 import { CallToAction, Section, SectionTitle } from "@/components/section";
+import { ScrollRail } from "@/components/scroll-rail";
 import { HeroStage } from "@/components/hero/hero-stage";
 import { Globe } from "@/components/graphics/globe";
 import { ProductShowcase } from "@/components/graphics/product-showcase";
@@ -109,6 +110,7 @@ export default async function Home() {
       </section>
 
       <CallToAction />
+      <ScrollRail />
     </>
   );
 }

@@ -50,10 +50,15 @@ export function Globe() {
       arcHeight: 0.25,
     });
 
+    // Scrolling turns the globe: half a turn while the section crosses the screen. Dragging adds to it.
     const render = () => {
       if (visible) {
-        if (!still && drag.current === null) phi.current += 0.003;
-        globe.update({ phi: phi.current, width: width * 2, height: width * 2 });
+        let turn = 0;
+        if (!still) {
+          const rect = holder.getBoundingClientRect();
+          turn = Math.min(1, Math.max(0, (window.innerHeight - rect.top) / (window.innerHeight + rect.height))) * Math.PI;
+        }
+        globe.update({ phi: phi.current + turn, width: width * 2, height: width * 2 });
       }
       frame = requestAnimationFrame(render);
     };
