@@ -1,4 +1,4 @@
-import type { Locale } from "@/i18n/config";
+﻿import type { Locale } from "@/i18n/config";
 
 /*
  * Sample reviews: every person, company and logo here is fictional.
@@ -6,13 +6,13 @@ import type { Locale } from "@/i18n/config";
  * A square image (SVG or PNG) that reads on a dark background fits best.
  */
 export const companies = {
-  mono: { name: "Mono Commerce", logo: "/logos/mono-commerce.svg" },
-  hanbit: { name: "Hanbit Logistics", logo: "/logos/hanbit-logistics.svg" },
-  orbit: { name: "Orbit Studio", logo: "/logos/orbit-studio.svg" },
-  northfield: { name: "Northfield Supply", logo: "/logos/northfield-supply.svg" },
-  lantern: { name: "Paper Lantern", logo: "/logos/paper-lantern.svg" },
-  harbor: { name: "Blue Harbor", logo: "/logos/blue-harbor.svg" },
-  maple: { name: "Maple Desk", logo: "/logos/maple-desk.svg" },
+  mono: { name: "Mono Commerce", logo: "/logos/mono-commerce.png" },
+  hanbit: { name: "Hanbit Logistics", logo: "/logos/hanbit-logistics.png" },
+  orbit: { name: "Orbit Studio", logo: "/logos/orbit-studio.png" },
+  northfield: { name: "Northfield Supply", logo: "/logos/northfield-supply.png" },
+  lantern: { name: "Paper Lantern", logo: "/logos/paper-lantern.png" },
+  harbor: { name: "Blue Harbor", logo: "/logos/blue-harbor.png" },
+  maple: { name: "Maple Desk", logo: "/logos/maple-desk.png" },
 };
 
 export type Review = { task: string; quote: string; role: string; company: keyof typeof companies };
